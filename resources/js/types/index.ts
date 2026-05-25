@@ -39,6 +39,17 @@ export interface User {
     [key: string]: unknown; // This allows for additional properties...
 }
 
+export interface Attendance {
+    id: number;
+    meeting_id: number;
+    name: string;
+    position: string | null;
+    status: 'Hadir' | 'Izin' | 'Sakit' | 'Tugas Luar';
+    signature_path: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface Meeting {
     id: number;
     title: string;
@@ -48,6 +59,7 @@ export interface Meeting {
     notary_name: string;
     status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED';
     type: 'BULANAN' | 'TINDAK_LANJUT' | 'HAWASBID' | 'MONEV_PTIP';
+    attendances?: Attendance[];
     created_at: string;
     updated_at: string;
 }

@@ -13,9 +13,11 @@ class Meeting extends Model
     protected $fillable = [
         'title',
         'start_time',
+        'end_time',
         'location',
         'leader_name',
         'notary_name',
+        'status',
         'type',
     ];
 
@@ -41,5 +43,13 @@ class Meeting extends Model
     public function meetingFindings()
     {
         return $this->hasMany(MeetingFinding::class);
+    }
+
+    /**
+     * Relasi ke Absensi (Satu rapat bisa punya banyak absensi)
+     */
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class);
     }
 }

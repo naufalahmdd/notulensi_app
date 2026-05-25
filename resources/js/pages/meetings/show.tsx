@@ -1,11 +1,23 @@
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { BreadcrumbItem, Meeting } from '@/types';
-import { Head, Link } from '@inertiajs/react';
-import { CheckCircle, Copy, FileText } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { CheckCircle, Copy, FileText, Users } from 'lucide-react';
 import { useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -21,6 +33,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Show({ meeting }: { meeting: Meeting }) {
     const [copied, setCopied] = useState(false);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [processing, setProcessing] = useState(false);
 
     const attendanceLink = `${window.location.origin}/absen/${meeting.id}`;
 
@@ -29,6 +43,19 @@ export default function Show({ meeting }: { meeting: Meeting }) {
         setCopied(true);
 
         setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleComplete = () => {
+        setProcessing(true);
+        router.patch(route('meetings.complete', meeting.id), {}, {
+            onSuccess: () => {
+                setIsDialogOpen(false);
+                setProcessing(false);
+            },
+            onError: () => {
+                setProcessing(false);
+            },
+        });
     };
 
     const formattedDate = new Date(meeting.start_time).toLocaleDateString('id-ID', {
@@ -50,9 +77,29 @@ export default function Show({ meeting }: { meeting: Meeting }) {
                                 Buka Notulensi <FileText />
                             </Link>
                         </Button>
-                        <Button type="button" variant="default" size="sm">
-                            Selesaikan Rapat <CheckCircle />
-                        </Button>
+                        {meeting.status !== 'COMPLETED' && (
+                            <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                <AlertDialogTrigger asChild>
+                                    <Button type="button" variant="default" size="sm">
+                                        Selesaikan Rapat <CheckCircle />
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Selesaikan Rapat</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Apakah Anda yakin ingin menyelesaikan rapat ini? Tindakan ini akan mengubah status rapat menjadi selesai.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                                        <AlertDialogAction onClick={handleComplete} disabled={processing}>
+                                            {processing ? 'Memproses...' : 'Ya, Selesaikan'}
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        )}
                     </div>
                     <Card>
                         <CardHeader>
@@ -116,7 +163,59 @@ export default function Show({ meeting }: { meeting: Meeting }) {
                             </CardContent>
                         </Card>
                         <Card>
-
+                            <CardHeader>
+                                <div className="flex items-center justify-between">
+                                    <CardTitle className="text-lg">Daftar Peserta</CardTitle>
+                                    <Users />
+                                </div>
+                                {meeting.attendances && meeting.attendances.length > 0 && (
+                                    <CardDescription className="mt-2 font-medium">
+                                        {meeting.attendances.filter(a => a.status === 'Hadir').length} Hadir
+                                        {meeting.attendances.filter(a => a.status === 'Izin').length > 0 && ` · ${meeting.attendances.filter(a => a.status === 'Izin').length} Izin`}
+                                        {meeting.attendances.filter(a => a.status === 'Sakit').length > 0 && ` · ${meeting.attendances.filter(a => a.status === 'Sakit').length} Sakit`}
+                                        {meeting.attendances.filter(a => a.status === 'Tugas Luar').length > 0 && ` · ${meeting.attendances.filter(a => a.status === 'Tugas Luar').length} Tugas Luar`}
+                                    </CardDescription>
+                                )}
+                            </CardHeader>
+                            <CardContent>
+                                {meeting.attendances && meeting.attendances.length > 0 ? (
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Nama</TableHead>
+                                                <TableHead>Jabatan</TableHead>
+                                                <TableHead>Status</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {meeting.attendances.map((attendance) => (
+                                                <TableRow key={attendance.id}>
+                                                    <TableCell className="font-medium">{attendance.name}</TableCell>
+                                                    <TableCell>{attendance.position || '-'}</TableCell>
+                                                    <TableCell>
+                                                        <span
+                                                            className={
+                                                                'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ' +
+                                                                (attendance.status === 'Hadir'
+                                                                    ? 'border-transparent bg-green-100 text-green-800'
+                                                                    : attendance.status === 'Izin'
+                                                                      ? 'border-transparent bg-yellow-100 text-yellow-800'
+                                                                      : attendance.status === 'Sakit'
+                                                                        ? 'border-transparent bg-red-100 text-red-800'
+                                                                        : 'border-transparent bg-blue-100 text-blue-800')
+                                                            }
+                                                        >
+                                                            {attendance.status}
+                                                        </span>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">Belum ada peserta yang absen.</p>
+                                )}
+                            </CardContent>
                         </Card>
                     </div>
                 </div>

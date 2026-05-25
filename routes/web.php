@@ -21,6 +21,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/meetings/{meeting}/minutes', [MeetingController::class, 'minutes'])->name('meetings.minutes');
     Route::post('/meetings/{meeting}/minutes', [MeetingController::class, 'saveMinutes'])->name('meetings.minutes.save');
     Route::get('/meetings/{meeting}/export', [MeetingController::class, 'exportWord'])->name('meetings.export');
+    Route::patch('/meetings/{meeting}/complete', [MeetingController::class, 'complete'])->name('meetings.complete');
     Route::resource('meetings.findings', MeetingFindingController::class)->shallow()->except(['index', 'show', 'create', 'edit']);
 });
 

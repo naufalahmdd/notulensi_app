@@ -87,8 +87,10 @@ class MeetingController extends Controller
     // Menampilkan halaman detail / isi notulensi
     public function show(Meeting $meeting)
     {
+        $meeting->load('attendances');
+
         return Inertia::render('meetings/show', [
-            'meeting' => $meeting
+            'meeting' => $meeting,
         ]);
     }
 
@@ -174,6 +176,16 @@ class MeetingController extends Controller
         $template->saveAs($tempFilePath);
 
         return response()->download($tempFilePath)->deleteFileAfterSend(true);
+    }
+
+    public function complete(Meeting $meeting)
+    {
+        $meeting->update([
+            'status' => 'COMPLETED',
+            'end_time' => now(),
+        ]);
+
+        return redirect()->route('meetings.show', $meeting)->with('message', 'Rapat berhasil diselesaikan!');
     }
 
     public function saveMinutes(Request $request, Meeting $meeting)
