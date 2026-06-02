@@ -93,7 +93,7 @@ export default function Create({ meeting }: { meeting: Meeting }) {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
+        <div className="flex min-h-screen items-center justify-center">
             <Head title={`Absensi > ${meeting.title}`} />
 
             <div className="w-full max-w-md">
@@ -123,6 +123,7 @@ export default function Create({ meeting }: { meeting: Meeting }) {
                                     value={data.name}
                                     onChange={(e) => setData('name', e.target.value)}
                                     required
+                                    
                                 />
                                 {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
                             </div>
