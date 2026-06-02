@@ -234,7 +234,7 @@ export default function Minutes({ meeting, minute, actionItems, meetingFindings 
                                             value={data.opening_speech}
                                             onChange={(value) => setData('opening_speech', value)}
                                             modules={modules}
-                                            className="h-full"
+                                            className="h-full text-foreground"
                                             placeholder="Ketik hasil pembahasan rapat..."
                                         />
                                     </div>
